@@ -17,6 +17,7 @@ import { AuditService } from '../../src/modules/audit/audit.service';
 import { ApprovalService } from '../../src/modules/approvals/approval.service';
 import { IcpService } from '../../src/modules/icp/icp.service';
 import { AccountService } from '../../src/modules/accounts/account.service';
+import { GraphService } from '../../src/modules/graph/graph.service';
 import { HttpFetcher } from '../../src/modules/fetch/http-fetcher';
 import {
   ScopeDeniedError,
@@ -38,6 +39,7 @@ export type TestApp = {
   approvals: ApprovalService;
   icp: IcpService;
   accounts: AccountService;
+  graph: GraphService;
   close: () => Promise<void>;
 };
 
@@ -80,6 +82,7 @@ export async function createTestApp(
     approvals: app.get(ApprovalService),
     icp: app.get(IcpService),
     accounts: app.get(AccountService),
+    graph: app.get(GraphService),
     close: () => app.close(),
   };
 }

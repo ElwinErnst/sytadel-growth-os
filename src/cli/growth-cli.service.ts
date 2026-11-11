@@ -13,6 +13,8 @@ import { AuditService } from '../modules/audit/audit.service';
 import { ApprovalService } from '../modules/approvals/approval.service';
 import { IcpService } from '../modules/icp/icp.service';
 import { AccountService } from '../modules/accounts/account.service';
+import { GraphService } from '../modules/graph/graph.service';
+import { renderConstellationHtml, renderGraphJson } from '../modules/graph/graph-renderer';
 import { AgentRun } from '../modules/runs/entities/agent-run.entity';
 import {
   ApprovalAction,
@@ -67,6 +69,7 @@ Commands:
   account:score  --workspace <slug> [--account <id>]
   account:show   --workspace <slug> --account <id>
   brief:export   --run <id> --out <path>
+  export-graph   --workspace <slug> [--out <path>] [--format html|json]
 
 Notes:
   - Evidence is operator-supplied; source URLs are DECLARED, not fetched.
@@ -92,6 +95,7 @@ export class GrowthCli {
     private readonly approvals: ApprovalService,
     private readonly icp: IcpService,
     private readonly accounts: AccountService,
+    private readonly graph: GraphService,
   ) {}
 
   async run(argv: string[]): Promise<number> {
@@ -154,6 +158,8 @@ export class GrowthCli {
           return await this.briefShow(args);
         case 'brief:export':
           return await this.briefExport(args);
+        case 'export-graph':
+          return await this.exportGraph(args);
         case 'help':
         case undefined:
           console.log(USAGE);
@@ -651,6 +657,38 @@ export class GrowthCli {
     await mkdir(dirname(out), { recursive: true });
     await writeFile(out, brief.bodyMarkdown, 'utf8');
     console.log(`Brief exported to ${out}`);
+    return 0;
+  }
+
+  private async exportGraph(args: ParsedArgs): Promise<number> {
+    const ws = await this.resolveWorkspace(args);
+    if (!ws) return 1;
+
+    const format = getOne(args, 'format') ?? 'html';
+    if (format !== 'html' && format !== 'json') {
+      throw new CliUsageError(
+        `Invalid --format "${format}". Use one of: html, json`,
+      );
+    }
+
+    const domainGraph = await this.graph.buildGraph(
+      ws.id,
+      new Date().toISOString(),
+    );
+    const rendered =
+      format === 'html'
+        ? renderConstellationHtml(domainGraph)
+        : renderGraphJson(domainGraph);
+
+    const out = getOne(args, 'out');
+    if (!out) {
+      console.log(rendered);
+      return 0;
+    }
+
+    await mkdir(dirname(out), { recursive: true });
+    await writeFile(out, rendered, 'utf8');
+    console.log(`Graph exported to ${out}`);
     return 0;
   }
 
