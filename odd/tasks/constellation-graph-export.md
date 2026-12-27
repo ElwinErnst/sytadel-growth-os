@@ -66,5 +66,9 @@ single-pr (self-contained new module). Forecast ~600 authored lines — above th
 heuristic but one coherent feature; not split artificially.
 
 ## Progress
-- Data model mapped (explore agent). Branch `feat/constellation-graph-export` created.
-- Next: T1–T5 via one writer delegation.
+- Data model mapped. Branch `feat/constellation-graph-export`.
+- T1–T5 implemented (delegated writer), parent-verified: typecheck clean, unit 77/77
+  (incl. injection test), lint clean. Demo rendered with real renderer + opened.
+- Committed as `9fbb04e` (feat(graph): add constellation graph export).
+- Open: integration `graph.spec.ts` unexecuted (port 5440 held by unrelated container).
+  Push / PR remain the user's call.
